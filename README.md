@@ -5,22 +5,24 @@
 > **Publication status: under review.** A manuscript reporting this work by **Tushar Dudeja and Nawaz Shafi** (Department of Micro and Nanoelectronics, Vellore Institute of Technology) has been submitted to the **IEEE Electron Devices Technology and Manufacturing Conference (EDTM) 2027**.
 >
 > This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible. The figures and summary results here are posted by the authors. Simulation decks, model cards and netlists are **not released** (see [What is not released](#what-is-not-released-and-why)).
+>
+> **Please note.** The text on this page is a summary written for this repository, not the manuscript text. The figures and results are the authors' own and are shown here for information. Do not copy, adapt or redistribute any part of this page without the authors' written permission.
 
 <p align="center"><img src="figures/fig_structure.png" width="560" alt="IMEC-type monolithic CFET"></p>
-<p align="center"><em>Figure 1. IMEC-type monolithic gate-all-around CFET, coloured by net doping: top nFET (V<sub>T</sub> = +0.258 V) over bottom pFET (V<sub>T</sub> = −0.044 V), with 30 nm tier separation and 8 nm bottom dielectric isolation (BDI). Either tier can provide the leak.</em></p>
+<p align="center"><em>Figure 1. The simulated CFET, shaded by doping. The higher-threshold top nFET gives a slow leak and the lower-threshold bottom pFET a fast one.</em></p>
 
 ---
 
 ## 1. Motivation
 
-Neuromorphic AI hardware needs neurons with very different membrane and adaptation timescales. Conventionally these are set by bias circuitry and per-neuron calibration, which costs area, power and design effort.
+Brain-inspired computing hardware relies on some neurons reacting in nanoseconds and others integrating over microseconds. Today that spread is usually created with extra bias circuits and per-neuron tuning, which costs area, power and design effort.
 
 A CFET stacks an nFET directly over a pFET. In the imec device the two tiers differ in threshold voltage by 215 mV, and with a subthreshold swing near 66 mV/dec that becomes a roughly 10<sup>3</sup>× difference in off-state leakage. **This project asks whether that built-in asymmetry can set neuron timescales directly**, so that "fast" or "slow" becomes a layout choice rather than a bias signal.
 
 ## 2. Device-to-neuron flow
 
 <p align="center"><img src="figures/fig_flow.png" width="680" alt="Device-to-neuron methodology"></p>
-<p align="center"><em>Figure 2. Measured I-V calibrates TCAD, whose I-V and C-V curves set BSIM-CMG models for HSPICE. Insets: (a) tier leakage at V<sub>GS</sub> = 0 differs by 2,267×; (b) that difference sets a 2,099× span in the neuron's firing threshold.</em></p>
+<p align="center"><em>Figure 2. How the study is built: measurements anchor TCAD, TCAD curves train the BSIM-CMG models, and HSPICE runs the neuron. The insets show the 2,267× tier leakage gap carrying through to a 2,099× gap in firing threshold.</em></p>
 
 ### 2.1 TCAD calibrated to imec measurements
 
@@ -29,7 +31,7 @@ The 3D Synopsys Sentaurus model reproduces the monolithic CFET reported by imec 
 The geometry follows the reported device. Only **gate work function** (which sets V<sub>T</sub>) and **contact resistivity** (fitted to the linear on-resistance) are calibrated per tier. Subthreshold swing, DIBL and the saturation curves are predictions.
 
 <p align="center"><img src="figures/fig_imec.png" width="400" alt="TCAD vs imec measurement"> <img src="figures/fig_temp.png" width="400" alt="Leakage ratio vs temperature"></p>
-<p align="center"><em>Figure 3. (a) TCAD (lines) vs imec measurements (markers): top nFET in blue, bottom pFET in red, at |V<sub>DS</sub>| = 0.7 V (solid) and 0.05 V (dashed). (b) p/n leakage ratio at V<sub>GS</sub> = 0, V<sub>DS</sub> = 0.1 V from 233 to 398 K.</em></p>
+<p align="center"><em>Figure 3. Left: simulated (lines) and measured (markers) transfer curves for both tiers. Right: how the p/n leakage ratio changes between 233 K and 398 K.</em></p>
 
 | Calibration result | Value |
 |---|---|
@@ -44,11 +46,11 @@ BSIM-CMG models, with contact resistances fixed from TCAD, reproduce I<sub>D</su
 ## 3. The tier-selected neuron
 
 <p align="center"><img src="figures/fig_cell.png" width="560" alt="Six-stack LIF cell"></p>
-<p align="center"><em>Figure 4. Six-stack leaky integrate-and-fire (LIF) cell. Four inverters form the threshold detector, one stack's top nFET is the feedback capacitor, and a single transistor both leaks and resets the membrane m. The bottom pFET (fast) or top nFET (slow) provides that leak/reset.</em></p>
+<p align="center"><em>Figure 4. The neuron cell, built from six CFET stacks. A chain of inverters detects the threshold, and one transistor handles both leakage and reset; the tier it comes from decides whether the neuron is fast or slow.</em></p>
 
 At rest the leak/reset transistor sits at V<sub>GS</sub> = 0, so **its off-current is the leak**. Using the bottom pFET (leaking to V<sub>DD</sub>) gives a fast neuron; using the top nFET (leaking to ground) gives a slow one. Both use the same cell, the same footprint and no bias generator.
 
-Shifting the detector pFETs' work function by −0.15 eV (a multi-V<sub>T</sub> option) lowers standby power **185×** (0.81 nW to 4.36 pW) at 0.4 V. The shifted model matches re-simulated TCAD within 0.4 mV without refitting.
+Shifting the detector pFETs' work function by −0.15 eV (a multi-V<sub>T</sub> option) lowers standby power **185×** (0.81 nW to 4.36 pW) at 0.4 V. Without any refit, the shifted cards agree with freshly simulated TCAD devices to within 0.4 mV.
 
 ## 4. Results
 
@@ -67,18 +69,18 @@ Shifting the detector pFETs' work function by −0.15 eV (a multi-V<sub>T</sub> 
 ### 4.2 A device-level design law
 
 <p align="center"><img src="figures/fig_law.png" width="420" alt="Rheobase span vs threshold shift"></p>
-<p align="center"><em>Figure 6. Rheobase span vs a threshold shift applied to the leak device (SPICE, 0.4 V). The dotted line marks the 215 mV tier gap.</em></p>
+<p align="center"><em>Figure 6. How the span shrinks as the leak device's threshold is shifted; the dotted line is the threshold gap between the two tiers.</em></p>
 
-The span falls one decade per 65 mV of threshold shift, matching the 65.6 mV/dec subthreshold swing, and reaches 1× at −213 mV, close to the 215 mV tier gap. The circuit span therefore follows the device relation:
+The span falls one decade per 65 mV of threshold shift, matching the 65.6 mV/dec subthreshold swing, and reaches 1× at −213 mV, close to the 215 mV tier gap. In other words, a simple device-level rule predicts the circuit result:
 
 <p align="center"><b>span ≈ 10<sup>ΔV<sub>T</sub> / SS</sup></b></p>
 
-The span is supply-insensitive (±0.6% over V<sub>DD</sub> = 0.35-0.45 V). Added membrane capacitance slows both neurons alike and leaves the span unchanged. Across temperature, the TCAD leakage ratio runs from 25,271× at 233 K to 274× at 398 K, staying above the 35× timescale ratio used by long short-term memory spiking networks.
+The span is supply-insensitive (±0.6% over V<sub>DD</sub> = 0.35-0.45 V). Added membrane capacitance slows both neurons alike and leaves the span unchanged. Between −40 °C and 125 °C, the TCAD leakage ratio drops from about 25,000× to 274× but stays above the 35× timescale ratio used by long short-term memory spiking networks.
 
 ### 4.3 Robustness to variability
 
 <p align="center"><img src="figures/fig_mc.png" width="420" alt="Monte Carlo rheobase span"></p>
-<p align="center"><em>Figure 7. Rheobase span across 200 full cells, with every transistor's threshold varied independently (σ<sub>VT</sub> = 26.4 mV nFET, 24.9 mV pFET, from TCAD metal-grain and geometry variability).</em></p>
+<p align="center"><em>Figure 7. Spread of the rheobase span over 200 neuron cells, with random threshold variation applied to every transistor.</em></p>
 
 - Median span: **2,328×**.
 - **197 of 200** cells keep more than 100× separation, and 90% exceed 400×.
@@ -87,7 +89,7 @@ The span is supply-insensitive (±0.6% over V<sub>DD</sub> = 0.35-0.45 V). Added
 ### 4.4 Spike-frequency adaptation
 
 <p align="center"><img src="figures/fig_adapt.png" width="420" alt="Adaptation across 200 cells"></p>
-<p align="center"><em>Figure 8. Adaptation across 200 cells: current-mode (grey) vs capacitor-defined (green), median and 5-95% band.</em></p>
+<p align="center"><em>Figure 8. Adaptation behavior of 200 cells under the two adaptation schemes.</em></p>
 
 A capacitor-defined adaptation scheme stores the adaptation state as a voltage on an 800 aF node, with top-nFET leakage controlling recovery between spikes.
 
